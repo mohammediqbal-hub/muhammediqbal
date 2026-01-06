@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HabitPro - System Settings</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #7c3aed;
+            --bg-body: #f0f4ff;
+            --bg-glass: rgba(255, 255, 255, 0.8);
+            --text-main: #0f172a;
+            --text-sub: #64748b;
+            --border: rgba(0,0,0,0.05);
+            --card-shadow: 0 20px 40px rgba(0,0,0,0.05);
+        }
+
+        [data-theme='dark'] {
+            --bg-body: #020617;
+            --bg-glass: rgba(30, 41, 59, 0.8);
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --border: rgba(255,255,255,0.1);
+            --card-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        * { box-sizing: border-box; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 280px; height: 94vh; position: fixed; left: 20px; top: 3vh;
+            background: var(--bg-glass); backdrop-filter: blur(12px);
+            border-radius: 32px; border: 1px solid var(--border);
+            display: flex; flex-direction: column; padding: 40px 20px;
+            box-shadow: var(--card-shadow); z-index: 1000;
+        }
+
+        .user-logo { 
+            width: 80px; height: 80px; border-radius: 25px; 
+            object-fit: cover; margin: 0 auto 15px; border: 3px solid var(--primary); 
+        }
+
+        .nav-stack { display: flex; flex-direction: column; gap: 8px; margin-top: 20px;}
+        .nav-item {
+            display: flex; align-items: center; gap: 12px; padding: 14px 18px;
+            text-decoration: none; color: var(--text-sub); font-weight: 600;
+            border-radius: 18px;
+        }
+        .nav-item.active { background: var(--primary); color: white; }
+
+        /* --- MAIN CONTENT --- */
+        .main-content { margin-left: 320px; padding: 60px 40px; width: 100%; }
+
+        .config-card {
+            background: var(--bg-glass); backdrop-filter: blur(20px);
+            padding: 40px; border-radius: 40px; border: 1px solid var(--border);
+            max-width: 700px; margin: 0 auto; box-shadow: var(--card-shadow);
+        }
+
+        .section-title { font-size: 1.1rem; font-weight: 800; margin: 30px 0 15px; color: var(--primary); text-transform: uppercase; letter-spacing: 1px; }
+        
+        input[type="text"] {
+            width: 100%; padding: 18px; border-radius: 18px; border: 2px solid var(--border);
+            background: var(--bg-body); color: var(--text-main); font-weight: 600; outline: none; margin-bottom: 20px;
+        }
+
+        /* Gallery Upload Button */
+        .upload-area {
+            border: 2px dashed var(--primary); padding: 30px; border-radius: 20px;
+            text-align: center; cursor: pointer; background: rgba(124, 58, 237, 0.05);
+            margin-bottom: 30px; position: relative;
+        }
+        .upload-area:hover { background: rgba(124, 58, 237, 0.1); }
+        #imageInput { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+        /* Day/Night Toggle */
+        .mode-toggle {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 10px;
+        }
+        .mode-btn {
+            padding: 20px; border-radius: 20px; border: 2px solid var(--border);
+            cursor: pointer; font-weight: 800; text-align: center; font-size: 1rem;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .mode-btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 10px 20px rgba(124, 58, 237, 0.3); }
+
+        .save-bar { margin-top: 40px; }
+        .btn-main { width: 100%; padding: 22px; border-radius: 22px; border: none; background: var(--primary); color: white; font-weight: 800; font-size: 1.1rem; cursor: pointer; }
+        
+        .danger-zone { border-top: 1px solid var(--border); margin-top: 40px; padding-top: 30px; display: flex; gap: 15px; }
+        .btn-alt { flex: 1; padding: 15px; border-radius: 15px; border: 1px solid var(--border); font-weight: 700; cursor: pointer; background: transparent; color: var(--text-main); }
+        .btn-danger { color: #ef4444; border-color: #ef4444; }
+
+        @media (max-width: 850px) {
+            body { display: block; }
+            .sidebar { width: 100%; height: 75px; left: 0; bottom: 0; top: auto; flex-direction: row; border-radius: 25px 25px 0 0; padding: 10px; }
+            .nav-item span:last-child, .user-logo, #sidebar-username { display: none; }
+            .nav-stack { flex-direction: row; width: 100%; justify-content: space-around; margin: 0; }
+            .main-content { margin-left: 0; padding: 20px 20px 100px; }
+        }
+    </style>
+</head>
+<body>
+
+   
+     <nav class="sidebar">
+        <div class="profile-section">
+            <img src="" id="sidebar-logo" class="user-logo" alt="Profile">
+            <div class="user-name-sidebar" id="sidebar-username">User</div>
+        </div>
+        <div class="nav-stack">
+            <a href="index.html" class="nav-item active"><span>📊</span><span class="nav-label">Dashboard</span></a>
+            <a href="habits.html" class="nav-item"><span>✅</span><span class="nav-label">Habits</span></a>
+            <a href="analytics.html" class="nav-item"><span>📈</span><span class="nav-label">Analytics</span></a>
+            <a href="history.html" class="nav-item"><span>📅</span><span class="nav-label">History</span></a>
+            <a href="settings.html" class="nav-item"><span>⚙️</span><span class="nav-label">Settings</span></a>
+            <a href="motivation.html" class="nav-item"><span>🎬</span><span class="nav-label">Clips</span></a>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="config-card">
+            <h1 style="margin: 0 0 5px 0; font-weight: 800; letter-spacing: -1.5px;">Core Setup</h1>
+            <p style="color: var(--text-sub); margin-bottom: 35px;">Manage your identity and app environment.</p>
+
+            <div class="section-title">Identity</div>
+            <input type="text" id="userName" placeholder="What should we call you?">
+            
+            <div class="upload-area">
+                <span id="upload-text">🖼️ Tap to Upload Profile Picture</span>
+                <input type="file" id="imageInput" accept="image/*">
+            </div>
+
+            <div class="section-title">Visual Frequency (Day / Night)</div>
+            <div class="mode-toggle">
+                <div id="dayBtn" class="mode-btn" onclick="applyTheme('light')">☀️ Day Mode</div>
+                <div id="nightBtn" class="mode-btn" onclick="applyTheme('dark')">🌙 Night Mode</div>
+            </div>
+
+            <div class="save-bar">
+                <button class="btn-main" onclick="saveEverything()">SYNC ALL CHANGES</button>
+            </div>
+
+            <div class="danger-zone">
+                <button class="btn-alt" onclick="exportData()">📤 Backup JSON</button>
+                <button class="btn-alt btn-danger" onclick="wipeAll()">🗑️ Wipe Data</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let uploadedImageBase64 = "";
+
+        window.onload = () => {
+            // Initial Sync
+            const currentName = localStorage.getItem('hp_name') || "";
+            const currentTheme = localStorage.getItem('hp_theme') || "light";
+            
+            document.getElementById('userName').value = currentName;
+            applyTheme(currentTheme);
+            refreshSidebar();
+        };
+
+        // Handle File Pick from Gallery
+        document.getElementById('imageInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    uploadedImageBase64 = event.target.result;
+                    document.getElementById('upload-text').innerText = "✅ Photo Ready: " + file.name;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function applyTheme(mode) {
+            localStorage.setItem('hp_theme', mode);
+            document.documentElement.setAttribute('data-theme', mode);
+            
+            // Toggle Button Classes
+            document.getElementById('dayBtn').classList.toggle('active', mode === 'light');
+            document.getElementById('nightBtn').classList.toggle('active', mode === 'dark');
+        }
+
+        function refreshSidebar() {
+            const name = localStorage.getItem('hp_name') || "User";
+            const pic = localStorage.getItem('hp_pic') || "https://via.placeholder.com/80";
+            document.getElementById('sidebar-logo').src = pic;
+            document.getElementById('sidebar-username').innerText = name;
+        }
+
+        function saveEverything() {
+            const name = document.getElementById('userName').value;
+            localStorage.setItem('hp_name', name);
+            
+            if(uploadedImageBase64) {
+                localStorage.setItem('hp_pic', uploadedImageBase64);
+            }
+
+            refreshSidebar();
+            alert("System Synced Successfully!");
+        }
+
+        function exportData() {
+            const habits = localStorage.getItem('habitPro_MasterData') || "[]";
+            const blob = new Blob([habits], {type: 'application/json'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'habitpro_backup.json';
+            a.click();
+        }
+
+        function wipeAll() {
+            if(confirm("Are you sure? This will delete your habits, name, and photo!")) {
+                localStorage.clear();
+                window.location.href = "index.html";
+            }
+        }
+        // Example settings save function
+function saveSettings() {
+    const name = document.getElementById('nameInput').value;
+    const pic = document.getElementById('profilePreview').src; // The Base64 string
+    const theme = document.getElementById('themeSelect').value;
+
+    localStorage.setItem('hp_name', name);
+    localStorage.setItem('hp_pic', pic); // MUST be hp_pic
+    localStorage.setItem('hp_theme', theme);
+    
+    alert('Settings Saved!');
+}
+    </script>
+</body>
+</html>

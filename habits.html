@@ -1,0 +1,264 @@
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <title>HabitPro - My Habits</title>
+                <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+                <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+                <style>
+                    :root {
+                        --bg-body: #f8faff;
+                        --bg-card: rgba(255, 255, 255, 0.9);
+                        --bg-sidebar: #ffffff;
+                        --text-main: #1a1a1a;
+                        --text-sub: #64748b;
+                        --border-color: #f0f0f0;
+                        --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                        --glass-border: rgba(255, 255, 255, 0.5);
+                        --side-bg: #ffffff;
+                        --side-text: #64748b;
+                        --side-active: #7c3aed;
+                        --side-hover: #f8fafc;
+                    }
+
+                    [data-theme='dark'] {
+                        --bg-body: #0f172a;
+                        --bg-card: rgba(30, 41, 59, 0.8);
+                        --bg-sidebar: #1e293b;
+                        --text-main: #f8fafc;
+                        --text-sub: #94a3b8;
+                        --border-color: #334155;
+                        --glass-border: rgba(255, 255, 255, 0.1);
+                        --side-bg: #0f172a;
+                        --side-text: #94a3b8;
+                        --side-active: #a78bfa;
+                        --side-hover: #1e293b;
+                    }
+
+                    * { box-sizing: border-box; }
+
+                    body {
+                        font-family: 'Plus Jakarta Sans', sans-serif;
+                        background-color: var(--bg-body);
+                        color: var(--text-main);
+                        margin: 0;
+                        transition: background 0.4s ease, color 0.4s ease;
+                    }
+
+                    .sidebar {
+                        width: 240px; height: 94vh; position: fixed; left: 20px; top: 3vh;
+                        background: var(--side-bg); border-radius: 30px; display: flex;
+                        flex-direction: column; padding: 30px 15px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+                        z-index: 1000; animation: fadeInSidebar 0.6s ease-out;
+                    }
+
+                    .sidebar-header { text-align: center; margin-bottom: 40px; }
+                    .user-logo {
+                        width: 60px; height: 60px; border-radius: 20px; object-fit: cover;
+                        border: 2px solid var(--side-hover); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                        cursor: pointer; display: block; margin: 0 auto;
+                    }
+                    .user-logo:hover { transform: scale(1.1) rotate(-3deg); }
+
+                    .nav-stack { display: flex; flex-direction: column; gap: 8px; }
+                    .nav-item {
+                        display: flex; align-items: center; gap: 15px; padding: 12px 18px;
+                        text-decoration: none; color: var(--side-text); font-weight: 500;
+                        border-radius: 16px; transition: 0.2s ease; opacity: 0;
+                        animation: slideIn 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+                    }
+                    .nav-item:hover { background: var(--side-hover); color: var(--side-active); }
+                    .nav-item.active { color: var(--side-active); background: var(--side-hover); font-weight: 700; }
+
+                    .main-content { margin-left: 280px; padding: 60px; width: calc(100% - 280px); }
+                    .manager-header h1 {
+                        font-size: clamp(2.5rem, 5vw, 3.8rem); font-weight: 800;
+                        background: var(--primary-gradient); -webkit-background-clip: text;
+                        -webkit-text-fill-color: transparent; margin: 0;
+                    }
+
+                    .add-habit-card {
+                        background: var(--bg-card) !important; backdrop-filter: blur(20px);
+                        border: 2px solid var(--glass-border); border-radius: 40px !important;
+                        padding: clamp(20px, 5vw, 50px); box-shadow: 0 40px 100px rgba(0,0,0,0.05);
+                        margin-bottom: 40px;
+                    }
+
+                    .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(55px, 1fr)); gap: 15px; }
+                    .input-group { display: flex; gap: 15px; margin-top: 20px; }
+                    .modern-input {
+                        flex: 1; background: var(--bg-body) !important; color: var(--text-main) !important;
+                        border-radius: 20px !important; border: 2px solid var(--border-color) !important;
+                        padding: 15px 25px; font-size: 1rem; outline: none;
+                    }
+
+                    .btn-big {
+                        background: var(--primary-gradient); color: white; border: none;
+                        padding: 0 30px; border-radius: 20px; font-weight: 800; cursor: pointer; transition: 0.3s;
+                    }
+                    .btn-big:hover { transform: scale(1.05); }
+
+                    .habit-grid {
+                        display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 30px;
+                    }
+
+                    .habit-card {
+                        background: var(--bg-card) !important; border-radius: 35px !important;
+                        padding: 30px; border: 2px solid var(--border-color);
+                        transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1);
+                    }
+                    .habit-card:hover { transform: translateY(-10px); }
+
+                    .empty-state {
+                        text-align: center; padding: 60px; color: var(--text-sub);
+                        border: 2px dashed var(--border-color); border-radius: 40px;
+                    }
+
+                    @media (max-width: 768px) {
+                        .sidebar { width: 90%; height: 70px; left: 5%; bottom: 20px; top: auto; flex-direction: row; padding: 0 10px; align-items: center; justify-content: space-around; border-radius: 25px; }
+                        .sidebar-header, .nav-label { display: none; }
+                        .nav-stack { flex-direction: row; width: 100%; justify-content: space-around; gap: 0; }
+                        .main-content { margin-left: 0; width: 100%; padding: 30px 20px 120px 20px; }
+                        .profile-section{ display: none; }
+                        .input-group { flex-direction: column; }
+                        .btn-big { height: 60px; width: 100%; }
+                    }
+
+                    @keyframes slideIn { from { opacity: 0; transform: translateX(-15px); } to { opacity: 1; transform: translateX(0); } }
+                    @keyframes fadeInSidebar { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+                </style>
+            </head>
+
+            <body>
+              <nav class="sidebar">
+        <div class="profile-section">
+            <img src="" id="sidebar-logo" class="user-logo" alt="Profile">
+         
+        </div>
+        <div class="nav-stack">
+            <a href="index.html" class="nav-item active"><span>📊</span><span class="nav-label">Dashboard</span></a>
+            <a href="habits.html" class="nav-item"><span>✅</span><span class="nav-label">Habits</span></a>
+            <a href="analytics.html" class="nav-item"><span>📈</span><span class="nav-label">Analytics</span></a>
+            <a href="history.html" class="nav-item"><span>📅</span><span class="nav-label">History</span></a>
+            <a href="settings.html" class="nav-item"><span>⚙️</span><span class="nav-label">Settings</span></a>
+            <a href="motivation.html" class="nav-item"><span>🎬</span><span class="nav-label">Clips</span></a>
+        </div>
+    </nav>
+
+                <main class="main-content">
+                    <div class="manager-header" style="margin-bottom: 40px;">
+                        <h1>Habit Command Center</h1>
+                        <p style="color: var(--text-sub);">Manifest your evolution through daily consistency.</p>
+                    </div>
+
+                    <div class="add-habit-card">
+                        <h3 style="margin-bottom: 20px;">1. Choose an Essence</h3>
+                        <div class="icon-grid" id="iconPicker"></div>
+                        
+                        <h3 style="margin-top: 40px; margin-bottom: 20px;">2. Goal Title</h3>
+                        <div class="input-group">
+                            <input type="text" id="habitInput" class="modern-input" placeholder="e.g. 10k Steps Daily">
+                            <button class="btn-big" onclick="addNewHabit()">MANIFEST</button>
+                        </div>
+                    </div>
+
+                    <h2 style="margin-bottom: 30px; font-size: 1.8rem; font-weight: 800;">Current Missions</h2>
+                    <div id="habitList" class="habit-grid"></div>
+                </main>
+
+                <script>
+                    const MASTER_KEY = 'habitPro_MasterData';
+                    const DEFAULT_ICONS = ['🎯', '🧘', '💧', '🏃', '📚', '💻', '🍎', '💸', '✨', '📌', '🏋🏽', '🔥', '💪🏼', '🎧', '😴','🚶','🌱' ,'📈','💰','📊','👩🏻‍💻','📓','✍🏻','💡','🔋','⏳','🎵','🎨','🖌️'];
+                    let selectedIcon = '🎯';
+
+                    function setupIconPicker() {
+                        const picker = document.getElementById('iconPicker');
+                        picker.innerHTML = DEFAULT_ICONS.map(icon => `
+                            <div class="icon-option" 
+                                style="width: 55px; height: 55px; background: var(--bg-body); border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; cursor: pointer; transition: 0.3s; border: 2px solid var(--border-color); ${icon === selectedIcon ? 'transform: scale(1.1); border-color: #667eea; background: var(--primary-gradient); color: white;' : ''}"
+                                onclick="selectIcon(this, '${icon}')">
+                                ${icon}
+                            </div>
+                        `).join('');
+                    }
+
+                    function selectIcon(element, icon) {
+                        selectedIcon = icon;
+                        setupIconPicker();
+                    }
+
+                    function addNewHabit() {
+                        const input = document.getElementById('habitInput');
+                        const name = input.value.trim();
+                        if (!name) return;
+
+                        // Load existing or empty array (Removed default placeholder logic)
+                        let habits = JSON.parse(localStorage.getItem(MASTER_KEY)) || [];
+                        habits.push({ id: 'h-' + Date.now(), name: name, icon: selectedIcon, history: [] });
+                        localStorage.setItem(MASTER_KEY, JSON.stringify(habits));
+                        
+                        input.value = '';
+                        confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#667eea', '#764ba2'] });
+                        renderHabitList();
+                    }
+
+                    function renderHabitList() {
+                        const habits = JSON.parse(localStorage.getItem(MASTER_KEY)) || [];
+                        const container = document.getElementById('habitList');
+                        
+                        if (habits.length === 0) {
+                            container.innerHTML = `<div class="empty-state"><h3>No active missions.</h3><p>Create your first habit above to begin.</p></div>`;
+                            return;
+                        }
+
+                        const daysInMonth = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate();
+
+                        container.innerHTML = habits.map(h => {
+                            const count = h.history ? h.history.length : 0;
+                            const percent = Math.min(Math.round((count / daysInMonth) * 100), 100);
+
+                            return `
+                                <div class="habit-card">
+                                    <div style="font-size: 2.5rem; margin-bottom: 15px;">${h.icon || '🎯'}</div>
+                                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+                                        <span style="font-size: 1.4rem; font-weight: 800;">${h.name}</span>
+                                        <span style="background: var(--primary-gradient); color: white; padding: 4px 10px; border-radius: 12px; font-weight: 800; font-size: 0.9rem;">${percent}%</span>
+                                    </div>
+                                    <div style="height: 10px; background: var(--bg-body); border-radius: 50px; margin: 20px 0; overflow: hidden;">
+                                        <div style="width: ${percent}%; height: 100%; background: var(--primary-gradient);"></div>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                                        <span style="color: var(--text-sub); font-weight: 700; font-size: 0.9rem;">${count} Days Done</span>
+                                        <button onclick="deleteHabit('${h.id}')" style="background: none; border: none; color: #ff4757; font-weight: 700; cursor: pointer; opacity: 0.7;">End Mission</button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
+                    }
+
+                    function deleteHabit(id) {
+                        if(!confirm("End this mission?")) return;
+                        let habits = JSON.parse(localStorage.getItem(MASTER_KEY)) || [];
+                        habits = habits.filter(h => h.id !== id);
+                        localStorage.setItem(MASTER_KEY, JSON.stringify(habits));
+                        renderHabitList();
+                    }
+
+                    function syncApp() {
+                        const savedLogo = localStorage.getItem('hp_pic'); // Matching index.html key
+                        const sidebarImg = document.getElementById('sidebar-logo');
+                        if (savedLogo && sidebarImg) sidebarImg.src = savedLogo;
+                        const savedTheme = localStorage.getItem('hp_theme') || 'light';
+                        document.documentElement.setAttribute('data-theme', savedTheme);
+                    }
+
+                    window.onload = () => {
+                        syncApp();
+                        setupIconPicker();
+                        renderHabitList();
+                    };
+                </script>
+            </body>
+            </html>

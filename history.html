@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HabitPro - History & Calendar</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-body: #f8faff;
+            --bg-sidebar: #ffffff;
+            --text-main: #1a1a1a;
+            --text-sub: #64748b;
+            --accent: #7c3aed;
+            --accent-light: #a78bfa;
+            --side-hover: #f1f5f9;
+            --card-bg: #ffffff;
+            --border: rgba(0,0,0,0.05);
+            --shadow: 0 20px 40px rgba(0,0,0,0.08);
+        }
+
+        [data-theme='dark'] {
+            --bg-body: #0f172a;
+            --bg-sidebar: #1e293b;
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --accent: #a78bfa;
+            --accent-light: #7c3aed;
+            --side-hover: #0f172a;
+            --card-bg: #1e293b;
+            --border: rgba(255,255,255,0.05);
+            --shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* === SIDEBAR === */
+        .sidebar {
+            width: 280px; 
+            height: 94vh; 
+            position: fixed; 
+            left: 20px; 
+            top: 3vh;
+            background: var(--bg-sidebar);
+            border-radius: 32px; 
+            border: 1px solid var(--border);
+            display: flex; 
+            flex-direction: column; 
+            padding: 40px 20px;
+            box-shadow: var(--shadow);
+            z-index: 1000;
+        }
+
+        .profile-section { 
+            text-align: center; 
+            margin-bottom: 40px; 
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-logo {
+            width: 80px; 
+            height: 80px; 
+            border-radius: 25px;
+            object-fit: cover; 
+            border: 3px solid var(--accent);
+            box-shadow: 0 10px 30px rgba(124, 58, 237, 0.3);
+            margin-bottom: 12px;
+            transition: all 0.4s ease;
+        }
+
+        .user-logo:hover {
+            transform: scale(1.05) rotate(3deg);
+            box-shadow: 0 15px 40px rgba(124, 58, 237, 0.5);
+        }
+
+        .user-name-sidebar { 
+            font-weight: 800; 
+            font-size: 1.1rem; 
+            color: var(--text-main); 
+        }
+
+        .nav-stack { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 8px; 
+        }
+
+        .nav-item {
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            padding: 14px 18px;
+            text-decoration: none; 
+            color: var(--text-sub); 
+            font-weight: 600;
+            border-radius: 18px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .nav-item:hover { 
+            background: var(--side-hover); 
+            color: var(--accent); 
+        }
+
+        .nav-item:hover::before {
+            transform: scaleX(1);
+        }
+
+        .nav-item.active { 
+            background: linear-gradient(135deg, var(--accent), var(--accent-light)); 
+            color: white; 
+            box-shadow: 0 10px 25px rgba(124, 58, 237, 0.3);
+        }
+
+        .nav-item.active::before {
+            display: none;
+        }
+
+        /* === MAIN CONTENT === */
+        .main-content { 
+            margin-left: 320px; 
+            padding: 60px 40px; 
+            width: calc(100% - 320px);
+            animation: slideUp 0.8s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-header {
+            margin-bottom: 50px;
+        }
+
+        .page-header h1 { 
+            font-size: 3.5rem; 
+            font-weight: 800; 
+            letter-spacing: -2px;
+            background: linear-gradient(135deg, var(--accent), #ec4899, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            animation: gradientShift 5s ease infinite;
+            background-size: 200% 200%;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .page-header p {
+            color: var(--text-sub);
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        /* === CALENDAR CARD === */
+        .calendar-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 50px;
+            border-radius: 35px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .calendar-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.03) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .month-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .month-btn {
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            color: var(--text-main);
+            cursor: pointer;
+            font-size: 1.5rem;
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            transition: all 0.3s ease;
+        }
+
+        .month-btn:hover {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: white;
+            transform: scale(1.1);
+            border-color: transparent;
+            box-shadow: 0 10px 25px rgba(124, 58, 237, 0.3);
+        }
+
+        .month-title {
+            font-weight: 800;
+            font-size: 2rem;
+            color: var(--text-main);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 15px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .day-label {
+            text-align: center;
+            color: var(--accent);
+            font-weight: 800;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            padding-bottom: 15px;
+        }
+
+        .day-box {
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            min-height: 160px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .day-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.05) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .day-box:hover:not(.empty)::before {
+            opacity: 1;
+        }
+
+        .day-box:hover:not(.empty) {
+            border-color: var(--accent);
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(124, 58, 237, 0.15);
+        }
+
+        .day-num {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--text-sub);
+            opacity: 0.3;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .day-box:hover .day-num {
+            opacity: 0.6;
+            transform: scale(1.1);
+        }
+
+        /* === HABIT PILLS === */
+        .habit-pill {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 8px 14px;
+            border-radius: 12px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+            animation: pillSlideIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+            opacity: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .habit-pill::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -100%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        @keyframes pillSlideIn {
+            0% { 
+                transform: scale(0) rotate(-10deg); 
+                opacity: 0; 
+            }
+            50% { 
+                transform: scale(1.1) rotate(5deg); 
+            }
+            100% { 
+                transform: scale(1) rotate(0deg); 
+                opacity: 1; 
+            }
+        }
+
+        .habit-pill:nth-child(2) {
+            animation-delay: 0.1s;
+            background: linear-gradient(135deg, #ec4899, #f43f5e);
+        }
+
+        .habit-pill:nth-child(3) {
+            animation-delay: 0.2s;
+            background: linear-gradient(135deg, #06b6d4, #3b82f6);
+        }
+
+        .habit-pill:nth-child(4) {
+            animation-delay: 0.3s;
+            background: linear-gradient(135deg, #10b981, #14b8a6);
+        }
+
+        .habit-pill:nth-child(5) {
+            animation-delay: 0.4s;
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+        }
+
+        .pill-icon {
+            font-size: 1rem;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+        }
+
+        /* === TODAY HIGHLIGHT === */
+        .today {
+            border: 3px solid var(--accent) !important;
+            background: linear-gradient(145deg, rgba(124, 58, 237, 0.08), rgba(236, 72, 153, 0.08)) !important;
+            box-shadow: 0 0 30px rgba(124, 58, 237, 0.3), inset 0 0 20px rgba(124, 58, 237, 0.1);
+            animation: todayPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes todayPulse {
+            0%, 100% {
+                box-shadow: 0 0 30px rgba(124, 58, 237, 0.3), inset 0 0 20px rgba(124, 58, 237, 0.1);
+            }
+            50% {
+                box-shadow: 0 0 50px rgba(236, 72, 153, 0.5), inset 0 0 30px rgba(236, 72, 153, 0.2);
+            }
+        }
+
+        .today .day-num {
+            opacity: 1;
+            color: var(--accent);
+        }
+
+        /* === STATS BADGE === */
+        .stats-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: linear-gradient(135deg, #10b981, #14b8a6);
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 800;
+            padding: 5px 10px;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+            animation: badgePop 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes badgePop {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        /* === EMPTY STATE === */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-sub);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--text-main);
+        }
+
+        /* === MOBILE RESPONSIVE === */
+        @media (max-width: 850px) {
+            body { 
+                display: block; 
+            }
+
+            .sidebar {
+                width: 100%; 
+                height: 75px; 
+                left: 0; 
+                top: auto; 
+                bottom: 0;
+                border-radius: 25px 25px 0 0; 
+                flex-direction: row; 
+                padding: 10px; 
+                justify-content: space-around;
+            }
+
+            .profile-section, 
+            .nav-label { 
+                display: none; 
+            }
+
+            .nav-stack { 
+                flex-direction: row; 
+                width: 100%; 
+                justify-content: space-around; 
+            }
+
+            .nav-item { 
+                padding: 12px; 
+                min-width: 50px;
+                justify-content: center;
+            }
+
+            .main-content { 
+                margin-left: 0; 
+                padding: 30px 20px 100px 20px; 
+                width: 100%;
+            }
+
+            .page-header h1 { 
+                font-size: 2.5rem; 
+            }
+
+            .calendar-card { 
+                padding: 30px 20px; 
+            }
+
+            .calendar-grid { 
+                gap: 8px; 
+            }
+
+            .day-box { 
+                min-height: 120px; 
+                padding: 12px; 
+            }
+
+            .habit-pill { 
+                font-size: 0.6rem; 
+                padding: 6px 10px; 
+            }
+
+            .month-title {
+                font-size: 1.5rem;
+            }
+
+            .month-btn {
+                width: 45px;
+                height: 45px;
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .page-header h1 {
+                font-size: 2rem;
+            }
+
+            .day-box {
+                min-height: 100px;
+                padding: 10px;
+            }
+
+            .day-num {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <nav class="sidebar">
+        <div class="profile-section">
+            <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" id="sidebar-logo" class="user-logo" alt="Profile">
+            <div class="user-name-sidebar" id="sidebar-username">Champion</div>
+        </div>
+        <div class="nav-stack">
+            <a href="index.html" class="nav-item">
+                <span>📊</span>
+                <span class="nav-label">Dashboard</span>
+            </a>
+            <a href="habits.html" class="nav-item">
+                <span>✅</span>
+                <span class="nav-label">Habits</span>
+            </a>
+            <a href="analytics.html" class="nav-item">
+                <span>📈</span>
+                <span class="nav-label">Analytics</span>
+            </a>
+            <a href="history.html" class="nav-item active">
+                <span>📅</span>
+                <span class="nav-label">History</span>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <span>⚙️</span>
+                <span class="nav-label">Settings</span>
+            </a>
+            <a href="motivation.html" class="nav-item">
+                <span>🎬</span>
+                <span class="nav-label">Clips</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <div class="page-header">
+            <h1>📅 Your Journey</h1>
+            <p>Track every step of your progress, day by day</p>
+        </div>
+
+        <div class="calendar-card">
+            <div class="month-header">
+                <button class="month-btn" onclick="moveMonth(-1)">‹</button>
+                <h2 id="monthTitle" class="month-title">January 2026</h2>
+                <button class="month-btn" onclick="moveMonth(1)">›</button>
+            </div>
+            <div id="calendarGrid" class="calendar-grid"></div>
+        </div>
+    </main>
+
+    <script>
+        const habitIcons = ['💪', '📚', '🏃', '🧘', '💧', '🎯', '✍️', '🎨', '🎵', '🌱', '🎮', '🍎', '😴', '🧠', '🎪'];
+        let viewDate = new Date();
+
+        // Initialize on page load
+        window.onload = () => {
+            syncUserData();
+            renderCalendar();
+        };
+
+        // Sync user data from localStorage
+        function syncUserData() {
+            const name = localStorage.getItem('hp_name') || 'Champion';
+            const pic = localStorage.getItem('hp_pic') || 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png';
+            const theme = localStorage.getItem('hp_theme') || 'light';
+
+            document.getElementById('sidebar-username').innerText = name;
+            document.getElementById('sidebar-logo').src = pic;
+            document.documentElement.setAttribute('data-theme', theme);
+        }
+
+        // Get today's date key (YYYY-MM-DD format)
+        function getTodayKey() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        }
+
+        // Render calendar
+        function renderCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            const habits = JSON.parse(localStorage.getItem('habitPro_MasterData')) || [];
+            
+            console.log('🔍 DEBUG: habitPro_MasterData =', habits);
+            
+            grid.innerHTML = '';
+
+            const y = viewDate.getFullYear();
+            const m = viewDate.getMonth();
+            document.getElementById('monthTitle').innerText = viewDate.toLocaleDateString('en-US', { 
+                month: 'long', 
+                year: 'numeric' 
+            });
+
+            // Day labels
+            const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            days.forEach(d => {
+                const label = document.createElement('div');
+                label.className = 'day-label';
+                label.textContent = d;
+                grid.appendChild(label);
+            });
+
+            // Calculate offset for first day
+            let firstDay = new Date(y, m, 1).getDay();
+            let offset = (firstDay === 0) ? 6 : firstDay - 1;
+            const totalDays = new Date(y, m + 1, 0).getDate();
+
+            // Add empty boxes for offset
+            for (let i = 0; i < offset; i++) {
+                const empty = document.createElement('div');
+                empty.className = 'day-box empty';
+                empty.style.opacity = '0';
+                grid.appendChild(empty);
+            }
+
+            const todayKey = getTodayKey();
+
+            // Render each day
+            for (let d = 1; d <= totalDays; d++) {
+                const dateKey = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+
+                // CRITICAL: Find habits completed on this EXACT date
+                // Check BOTH 'history' array AND also check if date matches
+                const completedHabits = habits.filter(h => {
+                    // Log each habit for debugging
+                    console.log(`Checking habit "${h.name}" for date ${dateKey}:`, h.history);
+                    
+                    // Check if history exists and is an array
+                    if (!h.history || !Array.isArray(h.history)) {
+                        return false;
+                    }
+                    
+                    // Check if the exact dateKey exists in history
+                    const isCompleted = h.history.includes(dateKey);
+                    
+                    if (isCompleted) {
+                        console.log(`✅ FOUND: "${h.name}" was completed on ${dateKey}`);
+                    }
+                    
+                    return isCompleted;
+                });
+
+                console.log(`📅 Date ${dateKey}: Found ${completedHabits.length} completed habits`);
+
+                const dayBox = document.createElement('div');
+                dayBox.className = `day-box ${dateKey === todayKey ? 'today' : ''}`;
+
+                // Day number
+                const dayNum = document.createElement('div');
+                dayNum.className = 'day-num';
+                dayNum.textContent = d;
+                dayBox.appendChild(dayNum);
+
+                // Stats badge
+                if (completedHabits.length > 0) {
+                    const badge = document.createElement('div');
+                    badge.className = 'stats-badge';
+                    badge.textContent = `${completedHabits.length} ✓`;
+                    dayBox.appendChild(badge);
+                    
+                    console.log(`🏆 Adding badge for ${dateKey}: ${completedHabits.length} habits`);
+                }
+
+                // Habit pills container
+                const pillsContainer = document.createElement('div');
+                pillsContainer.style.flex = '1';
+                pillsContainer.style.overflowY = 'auto';
+                pillsContainer.style.scrollbarWidth = 'none';
+                pillsContainer.style.msOverflowStyle = 'none';
+
+                completedHabits.forEach((habit, idx) => {
+                    const pill = document.createElement('div');
+                    pill.className = 'habit-pill';
+                    pill.innerHTML = `
+                        <span class="pill-icon">${habit.icon || habitIcons[idx % habitIcons.length]}</span>
+                        ${habit.name}
+                    `;
+                    pillsContainer.appendChild(pill);
+                    
+                    console.log(`💊 Created pill for: ${habit.name}`);
+                });
+
+                dayBox.appendChild(pillsContainer);
+                grid.appendChild(dayBox);
+            }
+
+            // Empty state if no habits
+            if (habits.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <div class="empty-state-icon">📅</div>
+                        <h3>No Habits Yet</h3>
+                        <p>Start tracking habits to see your progress here!</p>
+                    </div>
+                `;
+            }
+            
+            console.log('✅ Calendar rendering complete!');
+        }
+
+        // Move to previous/next month
+        function moveMonth(direction) {
+            viewDate.setMonth(viewDate.getMonth() + direction);
+            renderCalendar();
+        }
+    </script>
+</body>
+</html>
